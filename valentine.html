@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Rishen ❤️</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Comic Sans MS', cursive;
+    background: linear-gradient(to bottom, #fff0f5, #ff4d6d);
+    text-align: center;
+    overflow-x: hidden;
+}
+
+.hidden { display: none; }
+
+.container {
+    padding: 30px;
+    position: relative;
+    z-index: 5;
+}
+
+h1, h2, p { color: white; }
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 25px;
+    background: red;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+input {
+    padding: 12px;
+    border-radius: 20px;
+    border: none;
+    text-align: center;
+}
+
+/* Floating Hearts */
+.heart {
+    position: fixed;
+    top: -10px;
+    font-size: 20px;
+    animation: fall linear infinite;
+    pointer-events: none; /* FIX */
+    z-index: 1;
+}
+
+@keyframes fall {
+    to { transform: translateY(100vh); }
+}
+
+/* Envelope */
+.envelope {
+    width: 160px;      /* smaller width */
+    height: 100px;     /* smaller height */
+    background: white;
+    margin: 20px auto;
+    position: relative;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.2s ease;
+}
+
+.envelope:hover {
+    transform: scale(1.05);
+}
+
+.envelope:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-left: 80px solid transparent;
+    border-right: 80px solid transparent;
+    border-bottom: 50px solid pink;
+}
+
+.envelope::after {
+    content: "💌";
+    position: absolute;
+    top: 35%;
+    left: 45%;
+    font-size: 20px;
+}
+
+/* Letter */
+.letter {
+    background: black;
+    color: black;
+    padding: 25px;
+    border-radius: 20px;
+    margin-top: 20px;
+    width: 85%;
+    margin-left: auto;
+    margin-right: auto;
+    font-family: monospace;
+    position: relative;
+    z-index: 15; /* FIX */
+}
+
+/* Fireworks */
+.firework {
+    position: fixed;
+    font-size: 30px;
+    animation: explode 1s ease-out forwards;
+    pointer-events: none; /* FIX */
+    z-index: 2;
+}
+
+@keyframes explode {
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(3); opacity: 0; }
+}
+
+/* Audio Player */
+#audioContainer {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(255,255,255,0.8);
+    padding: 5px;
+    border-radius: 15px;
+    z-index: 20;
+}
+</style>
+</head>
+
+<body>
+
+<div id="audioContainer">
+<audio id="music" src="saiyaara.mp3" controls></audio>
+</div>
+
+<!-- PASSWORD -->
+<div class="container" id="passwordScreen">
+    <h2>Enter our anniversary date 🔐</h2>
+    <p>(DDMMYYYY)</p>
+    <input type="password" id="password">
+    <br>
+    <button onclick="checkPassword()">Unlock ❤️</button>
+</div>
+
+<!-- QUESTIONS -->
+<div class="container hidden" id="questions">
+    <h2 id="questionText"></h2>
+    <div id="answerButtons"></div>
+</div>
+
+<!-- ENVELOPE -->
+<div class="container hidden" id="envelopeSection">
+    <h2>You unlocked something special, Rishen 💌</h2>
+    <div class="envelope" onclick="openLetter()"></div>
+</div>
+
+<!-- LETTER -->
+<div class="container hidden" id="letterSection">
+    <div class="letter">
+        <h2>Happy Valentine's Day Rishen ❤️</h2>
+        <p id="typedText"></p>
+    </div>
+</div>
+
+<script>
+const correctPassword = "03122023";
+const music = document.getElementById("music");
+
+music.volume = 0;
+
+/* Fade In */
+function fadeInAudio(){
+    music.play();
+    let fade = setInterval(() => {
+        if(music.volume < 1){
+            music.volume += 0.05;
+        } else {
+            clearInterval(fade);
+        }
+    }, 200);
+}
+
+/* Fade Out */
+function fadeOutAudio(){
+    let fade = setInterval(() => {
+        if(music.volume > 0){
+            music.volume -= 0.05;
+        } else {
+            music.pause();
+            clearInterval(fade);
+        }
+    }, 200);
+}
+
+/* Questions */
+/* Questions */
+const questions = [
+    { 
+        text: "Do you feel peace when you are with me? 🥺", 
+        answers: ["Yes ❤️", "No 😜"] 
+    },
+    { 
+        text: "Do you pray for us? 🙏❤️", 
+        answers: ["Yes always ❤️", "Of course I do 🥺"] 
+    },
+    { 
+        text: "Will you stay with me forever? 🥺", 
+        answers: ["Yes ❤️", "Forever & ever 💍"] 
+    }
+];
+
+let currentQuestion = 0;
+
+
+function checkPassword() {
+    let input = document.getElementById("password").value;
+    if(input === correctPassword){
+        document.getElementById("passwordScreen").classList.add("hidden");
+        document.getElementById("questions").classList.remove("hidden");
+        createHearts();
+        fadeInAudio();
+        showQuestion();
+    } else {
+        alert("Wrong date 😜 Try again!");
+    }
+}
+
+function showQuestion(){
+    let q = questions[currentQuestion];
+    document.getElementById("questionText").innerText = q.text;
+
+    let buttons = "";
+    q.answers.forEach(answer => {
+        buttons += `<button onclick="nextQuestion()">${answer}</button>`;
+    });
+
+    document.getElementById("answerButtons").innerHTML = buttons;
+}
+
+function nextQuestion(){
+    currentQuestion++;
+    if(currentQuestion < questions.length){
+        showQuestion();
+    } else {
+        document.getElementById("questions").classList.add("hidden");
+        document.getElementById("envelopeSection").classList.remove("hidden");
+    }
+}
+
+function openLetter(){
+    document.getElementById("envelopeSection").classList.add("hidden");
+    document.getElementById("letterSection").classList.remove("hidden");
+    typeLetter();
+    startBeatFireworks();
+}
+
+function createHearts(){
+    setInterval(() => {
+        let heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "❤️";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = (Math.random() * 3 + 2) + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+    }, 300);
+}
+
+function createFirework(){
+    let firework = document.createElement("div");
+    firework.className = "firework";
+    firework.innerHTML = "🎆";
+    firework.style.left = Math.random()*100+"vw";
+    firework.style.top = Math.random()*100+"vh";
+    document.body.appendChild(firework);
+    setTimeout(() => firework.remove(), 1000);
+}
+
+function startBeatFireworks(){
+    setInterval(createFirework, 800);
+}
+
+/* FIXED TYPING */
+function typeLetter(){
+
+    const message = "My dearest Rishen,\n\n" +
+    "From 03 December 2023 until forever,\n" +
+    "you became my safest place.\n\n" +
+    "You are my home.\n" +
+    "You are my person.\n" +
+    "You are my love.\n\n" +
+    "Happy Valentine's Day ❤️\n" +
+    "Forever yours.";
+
+    let textElement = document.getElementById("typedText");
+    textElement.innerHTML = "";
+    textElement.style.whiteSpace = "pre-line"; // VERY IMPORTANT FIX
+
+    let i = 0;
+
+    function typing(){
+        if(i < message.length){
+            textElement.innerHTML += message.charAt(i);
+            i++;
+            setTimeout(typing, 35);
+        } else {
+            fadeOutAudio();
+        }
+    }
+
+    typing();
+}
+
+</script>
+
+</body>
+</html>
